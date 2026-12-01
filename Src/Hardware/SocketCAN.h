@@ -17,6 +17,7 @@ extern "C" {
 #include <stdint.h>
 
 int socketcan_receive(uint32_t *ID, uint8_t data[], bool *is_new_message);
+uint8_t socketcan_get_last_dlc(void);
 int socketcan_transmit(uint32_t ID, uint8_t data[], uint8_t DLC);
 int socketcan_setup(const char *ifname);
 

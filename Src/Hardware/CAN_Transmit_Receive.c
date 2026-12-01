@@ -185,6 +185,16 @@ bool CAN_Read_Message(uint32_t* ID, uint8_t data[]) {
 	return is_new_message;
 }
 
+/* DLC of the most recently received frame, for transports that expose it.
+ * Platforms without DLC reporting keep the historical 8-byte assumption. */
+uint8_t CAN_Get_Last_DLC(void) {
+#if OPENSAE_J1939_TARGET_PLATFORM == SOCKETCAN
+	return socketcan_get_last_dlc();
+#else
+	return 8;
+#endif
+}
+
 void CAN_Set_Callback_Functions(void (*Callback_Function_Send_)(uint32_t, uint8_t, uint8_t[]),
 	void (*Callback_Function_Read_)(uint32_t*, uint8_t[], bool*),
 	void (*Callback_Function_Traffic_)(uint32_t, uint8_t, uint8_t[], bool),

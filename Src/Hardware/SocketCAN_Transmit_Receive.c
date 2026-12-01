@@ -25,6 +25,7 @@
 // Global variables
 int can_socket = -1;
 bool can_initialized = false;
+static uint8_t can_last_dlc = 8;
 
 // Function to initialize SocketCAN
 int socketcan_setup(const char *ifname) {
@@ -87,6 +88,8 @@ int socketcan_setup(const char *ifname) {
 
 bool socketcan_is_initialized() { return can_initialized; }
 
+uint8_t socketcan_get_last_dlc(void) { return can_last_dlc; }
+
 // Transmit a CAN message
 int socketcan_transmit(uint32_t ID, uint8_t data[], uint8_t DLC) {
   if (!socketcan_is_initialized()) {
@@ -138,6 +141,7 @@ int socketcan_receive(uint32_t *ID, uint8_t data[], bool *is_new_message) {
 
   // Copy up to 8 bytes of data
   uint8_t len = (frame.can_dlc <= 8) ? frame.can_dlc : 8;
+  can_last_dlc = len;
   memcpy(data, frame.data, len);
 
   *is_new_message = true;
