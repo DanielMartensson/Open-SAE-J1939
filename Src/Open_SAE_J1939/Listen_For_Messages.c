@@ -63,7 +63,7 @@ ENUM_J1939_RX_MSG Open_SAE_J1939_Listen_For_Messages(J1939* j1939) {
 			SAE_J1939_Read_Transport_Protocol_Connection_Management(j1939, SA, data);
 			rx_msg = RX_MSG_TP_CONN_MANAGEMENT;
 		}else if ((id0 == 0x1C || id0 == 0x18) && id1 == 0xEB && (DA == j1939->information_this_ECU.this_ECU_address || DA == 0xFF)){
-			SAE_J1939_Read_Transport_Protocol_Data_Transfer(j1939, SA, data);
+			SAE_J1939_Read_Transport_Protocol_Data_Transfer(j1939, SA, data, CAN_Get_Last_DLC());
 			rx_msg = RX_MSG_TP_CONN_DATA_TRANSFER;
 
 		/* Read response request from other ECU - This are response request. They are responses from other ECU about request from this ECU */

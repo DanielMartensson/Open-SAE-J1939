@@ -16,7 +16,7 @@
  * Store the sequence data packages from other ECU
  * PGN: 0x00EB00 (60160)
  */
-void SAE_J1939_Read_Transport_Protocol_Data_Transfer(J1939 *j1939, uint8_t SA, uint8_t data[]) {
+void SAE_J1939_Read_Transport_Protocol_Data_Transfer(J1939 *j1939, uint8_t SA, uint8_t data[], uint8_t DLC) {
 	bool abortCommunication = false;
 	/* Save the sequence data */
 	j1939->from_other_ecu_tp_dt.sequence_number = data[0];
@@ -24,6 +24,32 @@ void SAE_J1939_Read_Transport_Protocol_Data_Transfer(J1939 *j1939, uint8_t SA, u
 	/* Only sequence numbers within the announced package count are valid.
 	 * Rejecting 0 also prevents data[0]-1 from wrapping to 255. */
 	if (data[0] == 0 || data[0] > j1939->from_other_ecu_tp_cm.number_of_packages_being_transmitted) {
+		return;
+	}
+	/* J1939-21 5.10.4/5.10.1.3: a TP.DT is an 8-byte frame. A short frame is
+	 * not a conforming data packet, so do not assemble it. BAM may not abort
+	 * (5.10.2.4), while an addressed transfer aborts with reason 0x06. */
+	if (DLC != 8) {
+		if (j1939->from_other_ecu_tp_cm.control_byte == CONTROL_BYTE_TP_CM_BAM) {
+			memset(&j1939->from_other_ecu_tp_dt, 0, sizeof(j1939->from_other_ecu_tp_dt));
+			memset(&j1939->from_other_ecu_tp_cm, 0, sizeof(j1939->from_other_ecu_tp_cm));
+		} else if (j1939->from_other_ecu_tp_cm.control_byte == CONTROL_BYTE_TP_CM_RTS) {
+			j1939->this_ecu_tp_cm.control_byte = CONTROL_BYTE_TP_CM_ABORT;
+			j1939->this_ecu_tp_cm.connecting_abort_reason = UNEXPECTED_DT_PACKET;
+			j1939->this_ecu_tp_cm.connecting_abort_sender = RESPONDER;
+			SAE_J1939_Send_Transport_Protocol_Connection_Management(j1939, SA);
+			memset(&j1939->from_other_ecu_tp_dt, 0, sizeof(j1939->from_other_ecu_tp_dt));
+			memset(&j1939->from_other_ecu_tp_cm, 0, sizeof(j1939->from_other_ecu_tp_cm));
+		}
+		return;
+	}
+	/* A forward sequence-number gap cannot be reassembled in order
+	 * (5.10.1.4). BAM discards the session silently (5.10.2.4); the RTS path
+	 * keeps its existing BAD_SN abort below. */
+	if (j1939->from_other_ecu_tp_cm.control_byte == CONTROL_BYTE_TP_CM_BAM &&
+			data[0] > j1939->this_ecu_tp_cm.next_packet_number_transmitted) {
+		memset(&j1939->from_other_ecu_tp_dt, 0, sizeof(j1939->from_other_ecu_tp_dt));
+		memset(&j1939->from_other_ecu_tp_cm, 0, sizeof(j1939->from_other_ecu_tp_cm));
 		return;
 	}
 	uint8_t i, j, index = data[0] - 1;
@@ -59,6 +85,10 @@ void SAE_J1939_Read_Transport_Protocol_Data_Transfer(J1939 *j1939, uint8_t SA, u
 				j1939->this_ecu_tp_cm.control_byte = CONTROL_BYTE_TP_CM_CTS;
 				j1939->this_ecu_tp_cm.next_packet_number_transmitted++;
 				SAE_J1939_Send_Transport_Protocol_Connection_Management(j1939, SA);
+			} else if (j1939->from_other_ecu_tp_cm.control_byte == CONTROL_BYTE_TP_CM_BAM &&
+					data[0] == j1939->this_ecu_tp_cm.next_packet_number_transmitted) {
+				/* Track the next expected SN for a BAM session as well */
+				j1939->this_ecu_tp_cm.next_packet_number_transmitted++;
 			}
 			return;
 		}
