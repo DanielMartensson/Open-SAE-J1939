@@ -15,3 +15,7 @@ add_test(NAME transport_eom COMMAND transport_eom)
 add_executable(component_identification component_identification.c)
 target_link_libraries(component_identification PRIVATE opensaej1939)
 add_test(NAME component_identification COMMAND component_identification)
+
+add_executable(receive_bounds receive_bounds.c)
+target_link_libraries(receive_bounds PRIVATE opensaej1939)
+add_test(NAME receive_bounds COMMAND receive_bounds)
