@@ -81,7 +81,7 @@ ENUM_J1939_STATUS_CODES SAE_J1939_Response_Request_Proprietary_B(J1939* j1939, u
  * Store the Proprietary B about other ECU
  * PGN: 0x00FF00 <-> 0x00FFFF
  */
-void SAE_J1939_Read_Response_Request_Proprietary_B(J1939* j1939, uint8_t SA, uint32_t PGN, uint8_t data[]) {
+void SAE_J1939_Read_Response_Request_Proprietary_B(J1939* j1939, uint8_t SA, uint32_t PGN, uint8_t data[], uint16_t data_length) {
 	struct Proprietary_B * proprietary_B = Get_Proprietary_B_By_PGN(&j1939->from_other_ecu_proprietary, PGN);
 
 	if (proprietary_B == NULL) /* Proprietary B is not expected, don't fill the data anywhere */
@@ -93,6 +93,11 @@ void SAE_J1939_Read_Response_Request_Proprietary_B(J1939* j1939, uint8_t SA, uin
 	if (total_bytes > sizeof(proprietary_B->data)) {
 		total_bytes = sizeof(proprietary_B->data);
 	}
+	/* Never read more than what was received */
+	if (total_bytes > data_length) {
+		total_bytes = data_length;
+	}
+	memset(proprietary_B->data, 0, sizeof(proprietary_B->data));
 	memcpy(proprietary_B->data, data, total_bytes);
 	proprietary_B->from_ecu_address = SA;
   if (Callback_Function_Application) {

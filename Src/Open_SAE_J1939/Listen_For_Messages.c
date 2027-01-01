@@ -68,11 +68,11 @@ ENUM_J1939_RX_MSG Open_SAE_J1939_Listen_For_Messages(J1939* j1939) {
 
 		/* Read response request from other ECU - This are response request. They are responses from other ECU about request from this ECU */
 		}else if (id0 == 0x14 && id1 == 0xEF && DA == 0x23) {
-			SAE_J1939_Read_Response_Request_Proprietary_A(j1939, SA, data);										/* Manufacturer specific data */
+			SAE_J1939_Read_Response_Request_Proprietary_A(j1939, SA, data, sizeof(data));										/* Manufacturer specific data */
 			rx_msg = RX_MSG_RESP_REQ_PROPRIETARY_A;
 		}else if (((PGN >= PGN_PROPRIETARY_B_START) && (PGN <= PGN_PROPRIETARY_B_END)) || 
 				  ((PGN >= PGN_PROPRIETARY_B2_START) && (PGN <= PGN_PROPRIETARY_B2_END))) {
-			SAE_J1939_Read_Response_Request_Proprietary_B(j1939, SA, PGN, data);								/* Manufacturer specific data (B) */
+			SAE_J1939_Read_Response_Request_Proprietary_B(j1939, SA, PGN, data, sizeof(data));								/* Manufacturer specific data (B) */
 			rx_msg = RX_MSG_RESP_REQ_PROPRIETARY_B;
 		}else if (id0 == 0x18 && id1 == 0xEE && DA == 0xFF && SA != 0xFE){
 			SAE_J1939_Read_Response_Request_Address_Claimed(j1939, SA, data);									/* This is a broadcast response request */
@@ -91,9 +91,11 @@ ENUM_J1939_RX_MSG Open_SAE_J1939_Listen_For_Messages(J1939* j1939) {
 			SAE_J1939_Read_Response_Request_Software_Identification(j1939, SA, data);
 			rx_msg = RX_MSG_RESP_REQ_SOFTWARE_IDENTIFICATION;
 		}else if (id0 == 0x18 && id1 == 0xFD && DA == 0xC5){
+			j1939->from_other_ecu_identifications.ecu_identification.length_of_each_field = 1;					/* A single frame carries 1 byte per field */
 			SAE_J1939_Read_Response_Request_ECU_Identification(j1939, SA, data);
 			rx_msg = RX_MSG_RESP_REQ_ECU_IDENTIFICATION;
 		}else if (id0 == 0x18 && id1 == 0xFE && DA == 0xEB){
+			j1939->from_other_ecu_identifications.component_identification.length_of_each_field = 1;				/* A single frame carries 1 byte per field */
 			SAE_J1939_Read_Response_Request_Component_Identification(j1939, SA, data);
 			rx_msg = RX_MSG_RESP_REQ_COMPONENT_IDENTIFICATION;
 		}else if (id0 == 0x0C && id1 == 0xFE && DA >= 0x10 && DA <= 0x1F){

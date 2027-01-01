@@ -97,7 +97,7 @@ void SAE_J1939_Read_Transport_Protocol_Data_Transfer(J1939 *j1939, uint8_t SA, u
 		/* Our message are complete - Build it and call it complete_data[total_message_size] */
 		uint32_t PGN = j1939->from_other_ecu_tp_cm.PGN_of_the_packeted_message;
 		uint16_t total_message_size = j1939->from_other_ecu_tp_cm.total_message_size_being_transmitted;
-		uint8_t complete_data[MAX_TP_DT];
+		uint8_t complete_data[MAX_TP_DT] = {0};
 		uint16_t inserted_bytes = 0;
 		for (i = 0; i < j1939->from_other_ecu_tp_dt.sequence_number; i++){
 			for (j = 0; j < 7; j++){
@@ -144,7 +144,7 @@ void SAE_J1939_Read_Transport_Protocol_Data_Transfer(J1939 *j1939, uint8_t SA, u
 				break;
 			}
 			case PGN_PROPRIETARY_A:
-				SAE_J1939_Read_Response_Request_Proprietary_A(j1939, SA, complete_data);
+				SAE_J1939_Read_Response_Request_Proprietary_A(j1939, SA, complete_data, inserted_bytes);
 				break;
 			case PGN_VEHICLE_IDENTIFICATION:
 				SAE_J1939_Read_Response_Request_Vehicle_Identification(j1939, SA, complete_data);
@@ -153,7 +153,7 @@ void SAE_J1939_Read_Transport_Protocol_Data_Transfer(J1939 *j1939, uint8_t SA, u
 			default:
 				if (((PGN >= PGN_PROPRIETARY_B_START) && (PGN <= PGN_PROPRIETARY_B_END)) ||
 					((PGN >= PGN_PROPRIETARY_B2_START) && (PGN <= PGN_PROPRIETARY_B2_END))) {
-					SAE_J1939_Read_Response_Request_Proprietary_B(j1939, SA, PGN, complete_data);
+					SAE_J1939_Read_Response_Request_Proprietary_B(j1939, SA, PGN, complete_data, inserted_bytes);
 					}
 				break;
 		}
