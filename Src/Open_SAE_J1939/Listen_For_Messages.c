@@ -88,7 +88,7 @@ ENUM_J1939_RX_MSG Open_SAE_J1939_Listen_For_Messages(J1939* j1939) {
 			SAE_J1939_Read_Response_Request_DM2(j1939, SA, data, 1); 											/* Assume that errors_dm2_active = 1 */
 			rx_msg = RX_MSG_RESP_REQ_DM2;
 		}else if (id0 == 0x18 && id1 == 0xFE && DA == 0xDA){
-			SAE_J1939_Read_Response_Request_Software_Identification(j1939, SA, data);
+			SAE_J1939_Read_Response_Request_Software_Identification(j1939, SA, data, sizeof(data));
 			rx_msg = RX_MSG_RESP_REQ_SOFTWARE_IDENTIFICATION;
 		}else if (id0 == 0x18 && id1 == 0xFD && DA == 0xC5){
 			j1939->from_other_ecu_identifications.ecu_identification.length_of_each_field = 1;					/* A single frame carries 1 byte per field */

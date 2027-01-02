@@ -25,7 +25,7 @@ ENUM_J1939_STATUS_CODES SAE_J1939_Send_Request_Software_Identification(J1939 *j1
  */
 ENUM_J1939_STATUS_CODES SAE_J1939_Response_Request_Software_Identification(J1939* j1939, uint8_t DA) {
 	uint8_t i, number_of_fields = j1939->information_this_ECU.this_identifications.software_identification.number_of_fields;
-	if (number_of_fields < 9) {
+	if (number_of_fields < 8) {
 		uint32_t ID = (0x18FEDA << 8) | j1939->information_this_ECU.this_ECU_address;
 		uint8_t data[8];
 		data[0] = number_of_fields;
@@ -62,14 +62,13 @@ ENUM_J1939_STATUS_CODES SAE_J1939_Response_Request_Software_Identification(J1939
  * Store the software identification about other ECU
  * PGN: 0x00FEDA (65242)
  */
-void SAE_J1939_Read_Response_Request_Software_Identification(J1939 *j1939, uint8_t SA, uint8_t data[]) {
+void SAE_J1939_Read_Response_Request_Software_Identification(J1939 *j1939, uint8_t SA, uint8_t data[], uint16_t data_length) {
 	j1939->from_other_ecu_identifications.software_identification.number_of_fields = data[0];			 /* How many fields we have */
 	j1939->from_other_ecu_identifications.software_identification.from_ecu_address = SA;
 	uint8_t i;
 	uint8_t n = data[0];
-	if (n > 7) n = 7;						 /* a single frame carries at most 7 payload bytes */
 	if (n > MAX_IDENTIFICATION) n = MAX_IDENTIFICATION;
-	for(i = 0; i < n; i++){
+	for(i = 0; i < n && i + 1 < data_length; i++){ /* Never read more than what was received */
 		j1939->from_other_ecu_identifications.software_identification.identifications[i] = data[i+1];	 /* 1 for the number of fields */
 	}
   if (Callback_Function_Application) {

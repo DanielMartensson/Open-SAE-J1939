@@ -129,7 +129,7 @@ void SAE_J1939_Read_Transport_Protocol_Data_Transfer(J1939 *j1939, uint8_t SA, u
 				SAE_J1939_Read_Binary_Data_Transfer_DM16(j1939, SA, complete_data);
 				break;
 			case PGN_SOFTWARE_IDENTIFICATION:
-				SAE_J1939_Read_Response_Request_Software_Identification(j1939, SA, complete_data);
+				SAE_J1939_Read_Response_Request_Software_Identification(j1939, SA, complete_data, inserted_bytes);
 				break;
 			case PGN_ECU_IDENTIFICATION: {
 				j1939->from_other_ecu_identifications.ecu_identification.length_of_each_field =
