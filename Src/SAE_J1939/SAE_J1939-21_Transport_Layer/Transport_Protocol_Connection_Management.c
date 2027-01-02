@@ -37,6 +37,9 @@ void SAE_J1939_Read_Transport_Protocol_Connection_Management(J1939 *j1939, uint8
 			j1939->from_other_ecu_tp_cm.total_message_size_being_transmitted = (data[2] << 8) | data[1];
 			j1939->from_other_ecu_tp_cm.number_of_packages_being_transmitted = data[3];
 
+			/* New connection - Forget the SNs from a BAM or from a connection that never got its EndOfMsgACK */
+			memset(j1939->this_ecu_tp_cm.previous_sequence_numbers, 0, sizeof(j1939->this_ecu_tp_cm.previous_sequence_numbers));
+
 			/* Send CTS */
 			j1939->this_ecu_tp_cm.control_byte = CONTROL_BYTE_TP_CM_CTS;
 			j1939->this_ecu_tp_cm.number_of_packets_to_be_transmitted = 1;
